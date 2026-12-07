@@ -3,9 +3,9 @@ import SwiftUI
 struct PromoApp { let pkg: String; let emoji: String; let names: [String]; func name() -> String { tr3(Arr(names.map { $0 as Any })) } }
 enum CrossPromo {
     static let SELF = "com.builder.app"
-    static let SITE = "https://aresti-labs.web.app"
+    static let SITE = "https://arestilabs.com"
     static let all: [PromoApp] = [
-        PromoApp(pkg: SITE, emoji: "🌐", names: ["aresti-labs.web.app", "aresti-labs.web.app", "aresti-labs.web.app"]),
+        PromoApp(pkg: SITE, emoji: "🌐", names: ["arestilabs.com", "arestilabs.com", "arestilabs.com"]),
         PromoApp(pkg: "nardygame", emoji: "🎲", names: ["Нарды", "Backgammon", "Nard"]),
         PromoApp(pkg: "chesspuzzledaily", emoji: "♟️", names: ["Шахматная задача", "Chess Puzzle", "Shaxmat masalasi"]),
         PromoApp(pkg: "checkersgame", emoji: "⚪", names: ["Шашки", "Checkers", "Shashka"]),
