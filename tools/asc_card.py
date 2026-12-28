@@ -45,7 +45,7 @@ if MODE=="fill":
             if l["attributes"]["locale"]==loc: patch("inAppPurchaseLocalizations",l["id"],{"name":c["iap"],"description":c["iapd"]})
     patch("appStoreReviewDetails",rd["id"],{"notes":NOTES})
     # возраст: в приложении есть реклама; недостающие новые вопросы Apple — «нет»
-    at={"advertising":True}
+    at={"advertising":True,"datingAndRelationships":False,"sharedLocation":False}
     for _ in range(12):
         r=raw("PATCH",f"/v1/ageRatingDeclarations/{age['id']}",{"data":{"type":"ageRatingDeclarations","id":age["id"],"attributes":at}})
         if r.status_code<300: print("age ok",at); break

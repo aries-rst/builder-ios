@@ -27,7 +27,9 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP/xg" && echo "$RUNNER_TEMP/xg/xcodegen/bin" >> "$GITHUB_PATH" || brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -50,6 +52,7 @@ jobs:
 
       - name: Simulator smoke test and screenshots
         if: github.ref == 'refs/heads/plan-fact'
+        timeout-minutes: 45
         run: bash tools/shots.sh
 
       - name: Publish log and screenshots to branch "shots"
@@ -86,7 +89,9 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP/xg" && echo "$RUNNER_TEMP/xg/xcodegen/bin" >> "$GITHUB_PATH" || brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
