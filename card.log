@@ -1,0 +1,4 @@
+new territories: {'availableInNewTerritories': True}
+before 175 175 CHN True
+after 174 CHN False off: ['CHN']
+PROBLEMS []
