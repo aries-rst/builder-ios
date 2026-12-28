@@ -18,6 +18,6 @@ jobs:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
           set -o pipefail; export $(cat store/card_run.txt); mkdir -p "$RUNNER_TEMP/o"
-          python tools/asc_card.py 2>&1 | tee "$RUNNER_TEMP/o/card.log" || true
+          python ${SCRIPT:-tools/asc_card.py} 2>&1 | tee "$RUNNER_TEMP/o/card.log" || true
           cd "$RUNNER_TEMP/o"; echo "$GITHUB_SHA" > run.txt; git init -q -b card-log; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add -A; git commit -qm log; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" card-log

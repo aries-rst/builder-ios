@@ -1,1 +1,2 @@
 MODE=read
+SCRIPT=tools/asc_china.py
