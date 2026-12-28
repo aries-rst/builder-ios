@@ -2,7 +2,7 @@ name: iOS Build
 
 on:
   push:
-    branches: [ main, plan-fact ]
+    branches: [ main, plan-fact, release ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -94,8 +94,8 @@ jobs:
 
   ipa:
     name: Build & export signed IPA
-    # В TestFlight — с main или по метке [testflight] в сообщении коммита
-    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[testflight]')
+    # В TestFlight — с main или release
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release'
     runs-on: macos-26-intel
     needs: build
     env:
