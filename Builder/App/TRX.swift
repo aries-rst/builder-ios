@@ -41,6 +41,7 @@ let TRX: [String: [String]] = [
     "fcSpent": ["Потрачено", "Spent", "Sarflandi"],
     "fcLeft": ["Осталось по смете", "Left in the budget", "Smeta bo‘yicha qoldi"],
     "fcOver": ["Сверх сметы", "Over budget", "Smetadan ortiq"],
+    "fcUnder": ["Меньше сметы", "Under budget", "Smetadan kam"],
     "fcForecast": ["Прогноз итога", "Expected final cost", "Yakuniy summa prognozi"],
     "fcForecastH": ["Траты плюс то, что ещё осталось купить и оплатить по смете, без запаса на непредвиденное.", "Spending plus what is still to be bought and paid for in the estimate, without the contingency.", "Xarajatlar va smeta bo‘yicha hali sotib olinadigan hamda to‘lanadigan qismi, kutilmagan xarajatlarsiz."],
     "fcAll": ["Все", "All", "Hammasi"],

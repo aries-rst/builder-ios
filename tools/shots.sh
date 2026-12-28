@@ -12,9 +12,11 @@ xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batte
 lim 600 xcrun simctl install "$D" "$APP"; T installed; fail=0
 shot() { # имя экран язык open
   T $1; lim 60 xcrun simctl terminate "$D" $ID 2>/dev/null
-  P=$(SIMCTL_CHILD_BUILDER_SHOT=$2 SIMCTL_CHILD_BUILDER_LANG=$3 SIMCTL_CHILD_BUILDER_OPEN=$4 lim 180 xcrun simctl launch "$D" $ID | awk '{print $2}'); sleep 7
+  P=$(SIMCTL_CHILD_BUILDER_SHOT=$2 SIMCTL_CHILD_BUILDER_LANG=$3 SIMCTL_CHILD_BUILDER_OPEN=$4 lim 180 xcrun simctl launch "$D" $ID | awk '{print $2}'); sleep 14
   if ! kill -0 "$P" 2>/dev/null; then echo "CRASH $1"; fail=1; fi
   lim 60 xcrun simctl io "$D" screenshot "$OUT/$1.png" >/dev/null 2>&1
+  # приложение ещё не нарисовалось (кадр почти одного цвета сжимается в маленький файл) — подождать и повторить
+  for k in 1 2 3; do [ "$(stat -f %z "$OUT/$1.png")" -gt 120000 ] && break; sleep 12; lim 60 xcrun simctl io "$D" screenshot "$OUT/$1.png" >/dev/null 2>&1; done
 }
 shot chk_start_uzc start uzc 0
 shot chk_start_en start en 0

@@ -114,7 +114,7 @@ struct FactTotals: View {
             Divider1()
             Stat(T("fcForecast"), money(R.forecast), accent: true, big: true)
             if R.spent > 0 && R.budget > 0 {
-                Txt((d > 0 ? "⚠️ " + T("fcOver") : "✓ " + T("fcLeft")) + ": " + money(abs(d)), 14, d > 0 ? C.warn : C.ok, bold: true)
+                Txt((d > 0 ? "⚠️ " + T("fcOver") : "✓ " + T("fcUnder")) + ": " + money(abs(d)), 14, d > 0 ? C.warn : C.ok, bold: true)
             }
             Hint(T("fcForecastH"))
         }
