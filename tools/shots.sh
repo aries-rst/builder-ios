@@ -4,7 +4,8 @@ OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"; exec > >(tee "$OUT/shots.log") 2>&1
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }  # ограничение по времени
 T() { echo "$(date +%T) $*"; }
 APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Builder.app"; ID=com.aries-rst.builder.app
-RT=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | sort -V | tail -1); echo "runtime $RT"
+xcrun simctl list runtimes
+RT=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | sort -Vu | grep 'iOS-18' | tail -1); [ -z "$RT" ] && RT=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | sort -V | tail -1); echo "runtime $RT"
 D=$(xcrun simctl create shots "iPhone 14 Plus" "$RT") || D=$(xcrun simctl create shots "iPhone 16 Pro Max" "$RT")
 T boot; xcrun simctl boot "$D"; lim 1200 xcrun simctl bootstatus "$D" -b | tail -3; T booted
 xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4
