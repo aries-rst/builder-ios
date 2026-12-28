@@ -9,10 +9,10 @@ struct Root: View {
             VStack(spacing: 0) {
                 Group {
                     switch screen {
-                    case "splash": Splash(); case "lang": LangPick(); case "curpick": CurPick(); case "home": Home(); case "settings": Settings()
+                    case "splash": Splash(); case "lang": LangPick(); case "curpick": CurPick(); case "start": QuickStart(); case "home": Home(); case "settings": Settings()
                     case "projects": Projects(); case "templates": Templates(); case "help": Help(); case "gloss": Gloss(); case "rates": Rates(); case "sizes": Sizes(); case "price": PriceList()
                     case "plot": PlotScreen(); case "fence": FenceScreen(); case "found": NeedB { FoundScreen() }; case "walls": NeedB { WallsScreen() }; case "roof": NeedB { RoofScreen() }
-                    case "finish": NeedB { FinishScreen() }; case "eng": NeedB(true) { EngScreen() }; case "extra": NeedB { ExtraScreen() }; case "estimate": EstimateScreen(); case "schedule": ScheduleScreen()
+                    case "finish": NeedB { FinishScreen() }; case "eng": NeedB(true) { EngScreen() }; case "extra": NeedB { ExtraScreen() }; case "estimate": EstimateScreen(); case "schedule": ScheduleScreen(); case "fact": FactScreen()
                     case "rooms": NeedB(true) { RoomsScreen() }; case "view3d": View3DScreen(); case "staking": NeedB { StakingScreen() }
                     default: Home()
                     }
@@ -29,7 +29,7 @@ struct Root: View {
         .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
         .preferredColorScheme(.dark)
         .gesture(DragGesture(minimumDistance: 30).onEnded { v in
-            if v.startLocation.x < 24 && v.translation.width > 80, let b = backOf(screen) { go(b, (screen == "rates" || screen == "sizes") ? nil : UI.extra) } })
+            if v.startLocation.x < 24 && v.translation.width > 80, let b = backOf(screen) { go(b, ["rates", "sizes", "templates"].contains(screen) ? nil : UI.extra) } })
         .task(id: screen) { if screen == "splash" { try? await Task.sleep(nanoseconds: 1_500_000_000); if UI.screen == "splash" { go(Store.get("lang") != nil ? "home" : "lang") } } }
     }
 }

@@ -2,7 +2,7 @@ name: iOS Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, plan-fact ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: macos-26
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,11 +40,29 @@ jobs:
             -project Builder.xcodeproj \
             -scheme Builder \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: unused|BUILD" || true
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Builder.app"
+
+      - name: Simulator smoke test and screenshots
+        if: github.ref == 'refs/heads/plan-fact'
+        run: bash tools/shots.sh
+
+      - name: Publish log and screenshots to branch "shots"
+        if: always() && github.ref == 'refs/heads/plan-fact'
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/out"
+          grep -E "error:|BUILD" "$RUNNER_TEMP/build.log" | sort -u | head -80 > build.txt || true
+          echo "$GITHUB_SHA run $GITHUB_RUN_NUMBER" > run.txt
+          git init -q -b shots; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "shots $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
 
   ipa:
     name: Build & export signed IPA
-    runs-on: macos-26
+    # В TestFlight — с main или по метке [testflight] в сообщении коммита
+    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[testflight]')
+    runs-on: macos-26-intel
     needs: build
     env:
       TEAM_ID: UWM7LPNBH6

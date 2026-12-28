@@ -13,15 +13,17 @@ func optRow(_ n: Obj, _ key: String, _ pairs: [(String, String)]) -> some View {
     Chips { ForEach(Array(pairs.enumerated()), id: \.offset) { _, p in Chip(T(p.1), eq(n[key], p.0)) { n[key] = p.0 } } }
 }
 func numRow3(_ a: NumField, _ b: NumField, _ c: NumField) -> some View { HStack(spacing: 4) { a; b; c } }
-func shareItems(_ items: [Any]) {
+/// review: после успешной отправки можно один раз попросить оценку
+func shareItems(_ items: [Any], review: Bool = false) {
     guard let w = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first?.windows.first, var vc = w.rootViewController else { return }
     while let p = vc.presentedViewController { vc = p }
     let a = UIActivityViewController(activityItems: items, applicationActivities: nil)
+    if review { a.completionWithItemsHandler = { _, ok, _, _ in if ok { Reviews.ask() } } }
     a.popoverPresentationController?.sourceView = w; a.popoverPresentationController?.sourceRect = CGRect(x: w.bounds.midX, y: w.bounds.midY, width: 1, height: 1)
     vc.present(a, animated: true)
 }
-func shareFile(_ name: String, _ data: Data) {
-    let u = FileManager.default.temporaryDirectory.appendingPathComponent(name); try? data.write(to: u); shareItems([u])
+func shareFile(_ name: String, _ data: Data, review: Bool = false) {
+    let u = FileManager.default.temporaryDirectory.appendingPathComponent(name); try? data.write(to: u); shareItems([u], review: review)
 }
 func groupFL(_ list: [FL]) -> [(String, [FL])] {
     var out: [(String, [FL])] = []
@@ -339,9 +341,10 @@ struct EstimateScreen: View {
             else if !eq(est["tab"], "byb") { summarySec(E, P) }
             else { bybSec(E) }
             Btn("💰 " + T("tasTitle"), false) { go("price") }
-            Btn(T("eShare")) { shareItems([estimateText(E)]) }
+            Btn(T("eShare")) { shareItems([estimateText(E)], review: true) }
             Btn(T("ePdf")) { Premium.gate("pdf") { shareEstimatePdf() } }
-            Btn(T("eCsv"), false) { Premium.gate("csv") { shareFile("estimate.csv", Data(estimateCsv(E).utf8)) } }
+            Btn(T("eXlsx"), false) { Premium.gate("csv") { shareFile("estimate.xlsx", estimateXlsx(estimate(), L), review: true) } }
+            Btn("📊 " + T("fcTitle"), false) { go("fact") }
         }
     }
     @ViewBuilder func workSec(_ WT: WT) -> some View {
@@ -396,11 +399,6 @@ func estimateText(_ E: Est) -> String {
     sb += "\n\(t("eMat")): \(money(E.mat))\n\(t("eLogiS")): \(money(E.logi))\n\(t("eWork").components(separatedBy: ",")[0]): \(money(E.work))\n\(t("eReserve").components(separatedBy: ",")[0]): \(money(E.res))\n\(t("eGrand")): \(money(E.total))\n"
     return L(sb)
 }
-func estimateCsv(_ E: Est) -> String {
-    var sb = "\u{FEFF}\(t("prProject"));\(t("cmName"));\(t("prQty"));\(t("prUnit"));\(t("ePrice"));Σ\n"
-    for l in E.L { let pr = E.price(l.pk); sb += "\"\(l.g ?? "")\";\"\(l.label.replacingOccurrences(of: "\"", with: "'"))\";\(fmt(l.qty, 3).replacingOccurrences(of: ".", with: ","));\(l.unit);\(fmt(pr, 2).replacingOccurrences(of: ".", with: ","));\(fmt(l.qty * pr, 0))\n" }
-    return L(sb)
-}
 
 /// Смета в PDF (A4) и отправка
 func shareEstimatePdf() {
@@ -443,7 +441,7 @@ func shareEstimatePdf() {
         for (i, kv) in tot.enumerated() { need(16); let f = i == 4 ? fT : fb; draw(L(kv.0), M, y, f); draw(money(kv.1), right, y, f, right: true); y += 16 }
         need(30); y += 10; draw(fit(L(t("fNote")), right - M, fp), M, y, fp, .gray)
     }
-    shareFile("estimate.pdf", data)
+    shareFile("estimate.pdf", data, review: true)
 }
 
 // ---------- график ----------
@@ -459,7 +457,7 @@ struct ScheduleScreen: View {
         Page {
             TopBar(T("mSched"), { go("home") })
             Sec {
-                TextIn(T("scStart") + " (ГГГГ-ММ-ДД)", s.s("start")) { v in if parseDate(v) != nil { s["start"] = v } else { toast("⚠️ 2026-11-16") } }
+                DateIn(label: T("scStart"), date: Binding(get: { parseDate(s.s("start")) ?? localToday() }, set: { s["start"] = dateStr($0); upd() }))
                 Hint(T("scCrew")); Chips { ForEach([2.0, 3.0, 4.0, 6.0, 8.0], id: \.self) { n in Chip(fmt(n) + " 👷", s.n("crew") == n) { s["crew"] = n } } }
                 Hint(T("scDays")); Chips { ForEach([5.0, 6.0, 7.0], id: \.self) { n in Chip(fmt(n), s.n("days") == n) { s["days"] = n } } }
                 Chips { Chip(T("scPar"), s.b("par")) { s["par"] = true }; Chip(T("scSeq"), !s.b("par")) { s["par"] = false } }

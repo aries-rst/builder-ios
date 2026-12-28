@@ -4,15 +4,15 @@ import AppTrackingTransparency
 import GoogleMobileAds
 import UserMessagingPlatform
 
-/// Реклама выключена на время тестирования (как на Android). Для релиза: ADS_ENABLED = true.
+/// Реклама: баннер, межстраничная (не чаще INTER_GAP) и ролик за вознаграждение. С Premium не показывается.
 enum AdManager {
-    static let ADS_ENABLED = false
+    static let ADS_ENABLED = true
     static let APP_ID = "ca-app-pub-9638598348702189~5806661646"
     static let BANNER_ID = "ca-app-pub-9638598348702189/2138879376"
     static let INTERSTITIAL_ID = "ca-app-pub-9638598348702189/9696650243"
     static let REWARDED_ID = "ca-app-pub-9638598348702189/1396643347"
     static let INTER_GAP: TimeInterval = 180
-    static let NO_BANNER: Set<String> = ["splash", "plot", "rooms", "view3d", "staking"]
+    static let NO_BANNER: Set<String> = ["splash", "start", "plot", "rooms", "view3d", "staking"]
     private static var started = false
     private static var inter: InterstitialAd?
     private static var rewarded: RewardedAd?
@@ -45,7 +45,7 @@ enum AdManager {
         if noAds() { return }
         InterstitialAd.load(with: INTERSTITIAL_ID, request: Request()) { ad, _ in inter = ad }
     }
-    private static func loadRewarded() { RewardedAd.load(with: REWARDED_ID, request: Request()) { ad, _ in rewarded = ad } }
+    private static func loadRewarded() { if noAds() { return }; RewardedAd.load(with: REWARDED_ID, request: Request()) { ad, _ in rewarded = ad } }
 
     /// Межстраничная — при возврате на главную, не чаще INTER_GAP
     static func maybeInterstitial() {
@@ -55,12 +55,13 @@ enum AdManager {
         delegate.onDismiss = { inter = nil; lastInter = Date(); loadInter() }; ad.fullScreenContentDelegate = delegate
         lastInter = Date(); ad.present(from: vc)
     }
-    /// Ролик за вознаграждение: onReward вызывается, если досмотрели (без рекламы — сразу)
+    /// Ролик за вознаграждение: onReward — только если досмотрели и только после закрытия ролика (иначе окно «Поделиться» не откроется поверх рекламы)
     static func showRewarded(_ onReward: @escaping () -> Void) {
         if !ADS_ENABLED { onReward(); return }
         guard let ad = rewarded, let vc = topVC() else { loadRewarded(); toast(t("adNotReady")); return }
-        delegate.onDismiss = { rewarded = nil; loadRewarded() }; ad.fullScreenContentDelegate = delegate
-        ad.present(from: vc) { onReward(); UI.tick += 1 }
+        var earned = false
+        delegate.onDismiss = { rewarded = nil; loadRewarded(); if earned { earned = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onReward(); UI.tick += 1 } } }
+        ad.fullScreenContentDelegate = delegate; ad.present(from: vc) { earned = true }
     }
     /// Кнопка «Конфиденциальность» (UMP)
     static func privacyRequired() -> Bool { ADS_ENABLED && ConsentInformation.shared.privacyOptionsRequirementStatus == .required }

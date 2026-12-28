@@ -58,7 +58,7 @@ func tr3(_ v: Any?) -> String {
     return a.s(li())
 }
 
-private let keepRe = try! NSRegularExpression(pattern: "ARESTI Labs[’']?|3D|PDF|XPS|PEX|PPR|MDF|OSB(-3)?|PVC|M\\d{3}|\\d(\\.\\d)?NF|CSV|Excel|UZS|RUB|KZT|KGS|TJS|USD|EUR|TRY|AZN|BYN")
+private let keepRe = try! NSRegularExpression(pattern: "\\{\\w+\\}|ARESTI Labs[’']?|3D|PDF|XPS|PEX|PPR|MDF|OSB(-3)?|PVC|M\\d{3}|\\d(\\.\\d)?NF|CSV|Excel|UZS|RUB|KZT|KGS|TJS|USD|EUR|TRY|AZN|BYN")
 private func rxRep(_ p: String, _ s: String, _ to: String) -> String {
     guard let r = try? NSRegularExpression(pattern: p) else { return s }
     return r.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: NSRegularExpression.escapedTemplate(for: to))

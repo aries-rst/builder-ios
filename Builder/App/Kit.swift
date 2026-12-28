@@ -174,7 +174,7 @@ struct KField: UIViewRepresentable {
         func textFieldShouldReturn(_ f: UITextField) -> Bool { f.resignFirstResponder(); return true }
     }
 }
-private func parseNum(_ s: String) -> Double? { Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: " ", with: "")) }
+func parseNum(_ s: String) -> Double? { Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: " ", with: "")) }
 struct NumField: View {
     let label: String; let value: Double; var zero = false; let onSet: (Double) -> Void
     @State private var txt = ""; @State private var focused = false; @State private var inited = false

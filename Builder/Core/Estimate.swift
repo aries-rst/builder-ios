@@ -40,7 +40,12 @@ func cnv(_ uzs: Double, _ cur: String? = nil) -> Double { let cur = cur ?? St.cu
 }
 /// Пересчитать цены проекта в текущую валюту, если проект сохранён в другой.
 func syncCur(_ p: Obj) { guard let from = p.str("cur") else { p["cur"] = St.cur; return }; if from == St.cur { return }
-    let P = p.o("prices"); for k in P.keys { if let v = P[k] as? Double, v > 0 { P[k] = cnv(v * rateOf(from), St.cur) } }; p["cur"] = St.cur }
+    let P = p.o("prices"); for k in P.keys { if let v = P[k] as? Double, v > 0 { P[k] = cnv(v * rateOf(from), St.cur) } }
+    // свои расценки работ и записи о тратах — тоже деньги проекта
+    let r = rateOf(from) / rateOf(St.cur); func mv(_ o: Obj, _ k: String) { if o.n(k) > 0 { o[k] = rnd(o.n(k) * r, 2) } }
+    if let W = p.oo("est")?.oo("works") { for (_, w) in W.entries { if let w = w as? Obj { mv(w, "rate"); mv(w, "sum") } } }
+    for e in p.oo("fact")?.aa("log")?.objs ?? [] { mv(e, "sum") }
+    p["cur"] = St.cur }
 /// Цена позиции: своя цена пользователя, а если её нет — цена из прайс-листа в текущей валюте.
 func priceOf(_ pk: String) -> Double { let v = num(St.project.o("prices")[pk]); return v > 0 ? v : cnv(tasPrice(pk) * impK(pk)) }
 @discardableResult func tasApply(_ all: Bool) -> Int { let P = St.project.o("prices"); var n = 0

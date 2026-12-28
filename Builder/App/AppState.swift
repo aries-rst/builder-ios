@@ -17,7 +17,7 @@ enum UI {
     static var sel = 0.0
     static var tick: Int { get { UIS.shared.tick } set { UIS.shared.tick = newValue } }
 }
-private let AD_EXIT: Set<String> = ["found", "walls", "roof", "finish", "eng", "extra", "fence", "estimate", "schedule", "plot", "rooms", "view3d", "staking", "price"]
+private let AD_EXIT: Set<String> = ["found", "walls", "roof", "finish", "eng", "extra", "fence", "estimate", "schedule", "plot", "rooms", "view3d", "staking", "price", "fact"]
 func go(_ s: String, _ extra: String? = nil) {
     let from = UI.screen; UI.extra = extra; UI.screen = s; UI.tick += 1
     if s == "home" && AD_EXIT.contains(from) { AdManager.maybeInterstitial() }
@@ -32,7 +32,8 @@ func backOf(_ s: String) -> String? {
     case "curpick": return "lang"
     case "rates", "sizes": return UI.extra ?? "settings"
     case "price": return "estimate"
-    case "templates": return "projects"
+    case "templates": return UI.extra ?? "projects"
+    case "start": return "curpick"
     default: return "home"
     }
 }

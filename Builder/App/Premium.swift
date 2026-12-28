@@ -1,6 +1,17 @@
 import SwiftUI
 import StoreKit
 
+/// Просьба об оценке: один раз, после успешной отправки сметы
+enum Reviews {
+    static func ask() {
+        if Store.get("rvDone") != nil { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            guard let s = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { return }
+            Store.set("rvDone", "1"); SKStoreReviewController.requestReview(in: s)
+        }
+    }
+}
+
 /// Premium: разовая покупка (non-consumable) в App Store.
 enum Premium {
     static let PRODUCT_ID = "com.ariesrst.builder.app.premium"
@@ -37,7 +48,7 @@ enum Premium {
     }
     /// Платная функция: Premium — сразу; иначе окно «купить или посмотреть рекламу»
     static func gate(_ feature: String, _ allowAd: Bool = true, _ action: @escaping () -> Void) {
-        if on() { action() } else { UI.paywall = feature; UI.paywallAd = allowAd ? action : nil; UI.tick += 1 }
+        if on() { action() } else { UI.paywall = feature; UI.paywallAd = allowAd ? action : nil; UI.tick += 1; if product == nil { Task { @MainActor in await query() } } }
     }
     static func canAddProject() -> Bool { on() || Store.list().count < FREE_PROJECTS }
 }

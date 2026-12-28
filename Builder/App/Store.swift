@@ -14,11 +14,15 @@ enum Store {
     static func initApp() {
         if let u = Bundle.main.url(forResource: "data", withExtension: "json"), let d = try? Data(contentsOf: u) { D.load(d) }
         for (k, v) in TRX where D.TR.aa(k) == nil { D.TR[k] = Arr(v.map { $0 as Any }) }
+        D.a("MODS").add(Arr(["📊", "fcTitle", "fcSub", "fact"])); D.a("HELP").add(Arr(["📊", D.TR.aa("fcTitle"), D.TR.aa("fcHelp")]))
         if let l = get("lang") { St.lang = l }; loadLang(); St.cur = get("cur") ?? "USD"
         var l = list()
         if l.isEmpty { let id = "p1"; put(id, blankProject()); l = [obj(("id", id), ("name", t("pjDefault")), ("auto", 0.0), ("upd", now()))]; setList(l); set("pid", id) }
         var id = get("pid"); if !l.contains(where: { ($0["id"] as? String) == id }) { id = l[0]["id"] as? String }
-        pid = id; St.project = attach(load(id!) ?? defProject()); save()
+        pid = id; let p = load(id!)
+        // Проект есть, но не читается: сохраняем его копию, а не затираем демо-проектом
+        if p == nil, let raw = get("project_" + id!) { set("broken_" + id!, raw) }
+        St.project = attach(p ?? defProject()); save()
     }
     /// Перевод доп. языка (i18n/<lang>.json: английская строка → перевод).
     static func loadLang() {
@@ -58,7 +62,18 @@ enum Store {
         let m = obj(("id", id), ("name", name), ("upd", now())); if src == nil { m["auto"] = Double(l.count + 1) }
         l.append(m); setList(l); put(id, p); open(id)
     }
+    /// Проект нетронут: пустой участок по умолчанию с автоименем
+    static func isBlank() -> Bool {
+        let p = St.project; guard let m = list().first(where: { ($0["id"] as? String) == pid }) else { return false }
+        return m["auto"] != nil && p.b("fresh") && p.b("rectMode") && p.a("items").isEmpty && p["fence"] == nil && p.n("plotW") == 20 && p.n("plotD") == 30
+    }
     static func newFromTpl(_ T: Arr) {
+        // Нетронутый пустой проект заменяем шаблоном, чтобы он не занимал место в бесплатном лимите
+        if let id0 = pid, isBlank() {
+            let p = tplBuild(T); if let pr = St.project.oo("prices") { p["prices"] = deep(pr) }; let l = list()
+            if let m = l.first(where: { ($0["id"] as? String) == id0 }) { m["name"] = tr3(T.at(1)); m["tpl"] = T.at(0); m["auto"] = nil; m["upd"] = now() }
+            setList(l); put(id0, p); open(id0); go("plot"); return
+        }
         if !Premium.canAddProject() { Premium.gate("limit", false) {}; return }
         let p = tplBuild(T); var l = list(); let id = newId()
         if let pr = St.project.oo("prices") { p["prices"] = deep(pr) }

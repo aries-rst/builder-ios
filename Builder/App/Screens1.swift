@@ -21,7 +21,17 @@ struct CurPick: View {
     var body: some View {
         Centered { Txt("💱", 56); Txt(T("chooseCur"), 18, align: .center).padding(12)
             Chips { ForEach(Array(D.a("CUR").enumerated()), id: \.offset) { _, c0 in let c = c0 as! Arr; Chip("\(c.s(0)) \(c.s(1))", St.cur == c.s(0)) { setCur(c.s(0)) } } }
-            Hint(T("currencyNote")); Btn(T("next") + " →") { Store.set("cur", St.cur); go("home") } }
+            Hint(T("currencyNote")); Btn(T("next") + " →") { Store.set("cur", St.cur); go(Store.isBlank() ? "start" : "home") } }
+    }
+}
+
+/// Быстрый старт: первый запуск, проект ещё пустой
+struct QuickStart: View {
+    @ObservedObject var u = UIS.shared
+    var body: some View {
+        Centered { Txt("🏡", 56); Txt(T("qsTitle"), 22, bold: true, align: .center).padding(12)
+            Btn("📚 " + T("qsTpl")) { go("templates", "start") }; Txt(T("qsTplH").replacingOccurrences(of: "{n}", with: String(TPL().count)), 13, C.muted, align: .center).padding(.horizontal, 16).padding(.bottom, 18)
+            Btn("📐 " + T("qsEmpty"), false) { go("plot") }; Txt(T("qsEmptyH"), 13, C.muted, align: .center).padding(.horizontal, 16) }
     }
 }
 
@@ -51,6 +61,7 @@ struct Home: View {
 
 struct Settings: View {
     @ObservedObject var u = UIS.shared
+    @State private var rsAsk = false
     var body: some View {
         Page {
             TopBar(T("settings"), { go("home") })
@@ -58,7 +69,7 @@ struct Settings: View {
             Sec(T("currency")) { Chips { ForEach(Array(D.a("CUR").enumerated()), id: \.offset) { _, c0 in let c = c0 as! Arr; Chip("\(c.s(0)) \(c.s(1))", St.cur == c.s(0)) { setCur(c.s(0)) } } }; Hint(T("currencyNote")) }
             Sec {
                 OBtn("📏 " + T("szTitle"), full: true) { go("sizes") }; OBtn("🧮 " + T("rtTitle"), full: true) { go("rates") }
-                OBtn(T("resetProject"), C.warn, full: true) { St.project = attach(defProject()); upd(); toast(t("resetDone")) }
+                OBtn(rsAsk ? "⚠️ " + T("rsSure") : T("resetProject"), C.warn, full: true) { if !rsAsk { rsAsk = true; return }; rsAsk = false; St.project = attach(defProject()); upd(); toast(t("resetDone")) }
             }
             if AdManager.privacyRequired() { Btn("🔒 " + T("privacySettings"), false) { AdManager.showPrivacy() } }
             Sec("⭐ " + T("pmTitle")) {
@@ -69,6 +80,7 @@ struct Settings: View {
                 }
                 OBtn(T("pmRestore"), C.muted, full: true) { Premium.restore(true) }
             }
+            Btn("🔒 " + T("ppName"), false) { CrossPromo.open(CrossPromo.PRIVACY) }
         }
     }
 }
@@ -95,7 +107,7 @@ struct Projects: View {
                     Hint("\(sotStr(m.n("sot"))) · \(fmt(m.n("nb"))) \(T("pjBuildings")) · \(T("pjUpdated")) \(df.string(from: Date(timeIntervalSince1970: m.n("upd") / 1000)))" + (act ? " · " + T("pjActive") : ""), act ? C.accent : C.muted)
                     HStack(spacing: 6) {
                         if !act { OBtn("📂 " + T("pjOpen")) { Store.open(id) } }
-                        OBtn("⧉ " + T("pjCopy")) { if let p = Store.load(id) { Store.newProject(false, p) } }
+                        OBtn("⧉ " + T("pjCopy")) { if let p = Store.load(id) { p["fact"] = nil; Store.newProject(false, p) } }
                         if l.count > 1 { OBtn(delAsk == id ? "✕ " + T("pjDelSure") : "✕ " + T("pjDel"), C.warn) { if delAsk == id { Store.delete(id); delAsk = nil; UI.tick += 1 } else { delAsk = id } } }
                     }
                 }
@@ -123,7 +135,7 @@ struct Templates: View {
         let f = UI.tf; let infos = TPL().map { ($0, tplInfo($0)) }
         let RN = ["GABLE": "roofGable", "SHED": "roofShed", "HIP": "roofHip", "MANSARD": "roofMans", "FLAT": "roofFlat"]
         Page {
-            TopBar(T("tpTitle"), { go("projects") })
+            TopBar(T("tpTitle"), { go(UI.extra ?? "projects") })
             Sec { Txt(T("tpIntro"), 14); Chips { ForEach(Array(D.a("TPLF").enumerated()), id: \.offset) { _, x in let r = x as! Arr; Chip(T(r.s(1)), f == r.s(0)) { UI.tf = r.s(0) } } } }
             let shown = infos.filter { tplPass(f, $0.1) }
             if shown.isEmpty { HintOut(T("tpNone")) }
