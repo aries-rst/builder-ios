@@ -1,0 +1,26 @@
+WHAT THE APP IS
+Home Builder is a construction planner for people building their own house. The user lays out a plot, designs the house and outbuildings in 2D and 3D, gets a material and cost estimate and a work schedule, and then tracks real purchases and payments against that estimate.
+
+SIGNIFICANT CHANGES SINCE THE PREVIOUSLY REVIEWED BUILD (31)
+- New section "Plan vs actual": purchases, labour, delivery and other costs are recorded against the estimate; the app shows money spent, what is still to be bought, overspending and the expected final cost.
+- Shopping list of the remaining materials that can be shared.
+- Excel (.xlsx) export with live formulas instead of CSV.
+- Quick start after the first launch (ready-made house or empty plot) and date selection in a calendar.
+- Privacy Policy link in Settings. The list of our other apps was removed; only our website link remains.
+- Ads are now ON (Google AdMob). They were included but switched off in build 31.
+
+HOW TO TEST (no account or login, works offline)
+1. Choose a language and currency, tap "Choose a ready-made house", pick any plot and tap "Create my project from this template".
+2. Home > 9. Estimate shows quantities and costs.
+3. Home > 13. Plan vs actual: tap a material, enter quantity and amount, tap "Record purchase". Add labour or delivery below.
+4. Home > 12. 3D view: rotate with one finger, zoom with two.
+5. Settings: Premium, Restore purchase, Privacy policy.
+
+ADS
+AdMob banner on most screens; an interstitial only when returning to the home screen, at most once in 3 minutes and never in the first 3 minutes; an optional rewarded video that unlocks one PDF or Excel export. The consent form (where required) and the App Tracking Transparency prompt are shown before ads load.
+
+IN-APP PURCHASE
+Premium, one-time non-consumable: com.ariesrst.builder.app.premium. Removes all ads, unlocks PDF and Excel export and unlimited projects (2 projects in the free version). Everything else, including "Plan vs actual", is free. Buy in Settings or in the window shown when a Premium feature is tapped.
+
+OTHER
+Projects and expenses are stored only on the device. No user accounts, no user-generated public content, no hidden features. Estimates are planning figures, not engineering advice.

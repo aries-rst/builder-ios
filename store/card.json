@@ -1,0 +1,20 @@
+{
+ "en-US": {
+  "name": "Home Builder: Plan & Estimate",
+  "sub": "Plot, 3D plan, cost estimate",
+  "kw": "house,construction,cost,3D,floor plan,calculator,materials,roof,fence,plot,budget,tracker,expenses",
+  "promo": "Plan your house from plot to 3D view, get a material estimate, then track what you actually buy and spend.",
+  "iap": "Builder Premium",
+  "iapd": "No ads, PDF and Excel, unlimited projects",
+  "desc": "Home Builder is a planner for people who are building their own house: from the empty plot to the last purchase on site.\n\nPLOT\n• Draw a plot of any shape and place several buildings: house, garage, bathhouse, shed, fence and trees\n• Move and resize objects with your fingers or type exact dimensions\n• Start from 36 ready-made projects or from an empty plot\n\nPLAN AND 3D\n• Floor plans with rooms, walls, doors and windows on every level, plus basement and attic\n• Gable, shed, hip, mansard and flat roofs\n• Look at your house in 3D from outside and room by room\n\nESTIMATE\n• Material quantities and costs for foundation, walls, roof, finishing, utilities, fence and landscaping\n• Prices from the built-in price list or your own\n• Work schedule (Gantt chart) for the whole build\n• 10 currencies\n\nPLAN VS ACTUAL\n• Record what you bought, how much and what you paid\n• Record labour, delivery and other costs\n• See what is spent, what is still to buy and whether you stay within the estimate\n• Send the shopping list to a store\n\nPREMIUM (one-time purchase)\n• No ads\n• Export to PDF and Excel\n• Unlimited projects (free version: 2 projects)\n\n18 languages. Works offline. No account needed. Your projects are stored on your device.\n\nEstimates are for planning and do not replace an engineer's design."
+ },
+ "ru": {
+  "name": "Строитель: план и смета дома",
+  "sub": "Участок, 3D-план, смета",
+  "kw": "стройка,строительство,расчёт,3D,планировка,материалы,крыша,забор,калькулятор,расходы,бюджет,ремонт",
+  "promo": "Спланируйте дом от участка до 3D-вида, получите смету и отмечайте, что уже купили и сколько потратили.",
+  "iap": "Строитель Premium",
+  "iapd": "Без рекламы, PDF и Excel, любые проекты",
+  "desc": "«Строитель» — планировщик для тех, кто строит свой дом: от пустого участка до последней покупки на стройке.\n\nУЧАСТОК\n• Нарисуйте участок любой формы и расставьте постройки: дом, гараж, баню, сарай, забор и деревья\n• Двигайте и меняйте размеры пальцами или вводите точные цифры\n• Начните с одного из 36 готовых проектов или с пустого участка\n\nПЛАНИРОВКА И 3D\n• Планы этажей с комнатами, стенами, дверями и окнами на каждом уровне, плюс подвал и мансарда\n• Двускатная, односкатная, вальмовая, мансардная и плоская крыша\n• Дом в 3D снаружи и внутри, комната за комнатой\n\nСМЕТА\n• Количество и стоимость материалов: фундамент, стены, кровля, отделка, инженерия, забор, благоустройство\n• Цены из встроенного прайс-листа или ваши собственные\n• График работ на всю стройку\n• 10 валют\n\nПЛАН И ФАКТ\n• Записывайте, что купили, сколько и за какую сумму\n• Отмечайте оплату работ, доставку и прочие траты\n• Смотрите, сколько потрачено, что ещё купить и укладываетесь ли вы в смету\n• Отправляйте список покупок в магазин\n\nPREMIUM (разовая покупка)\n• Без рекламы\n• Экспорт в PDF и Excel\n• Неограниченное число проектов (в бесплатной версии — 2)\n\n18 языков. Работает без интернета и без регистрации. Проекты хранятся на вашем устройстве.\n\nРасчёты предназначены для планирования и не заменяют проект инженера."
+ }
+}

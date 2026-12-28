@@ -13,12 +13,15 @@ shot() { # имя экран язык open
   if ! kill -0 "$P" 2>/dev/null; then echo "CRASH $1"; fail=1; fi
   xcrun simctl io "$D" screenshot "$OUT/$1.png" >/dev/null 2>&1
 }
-shot start_uzc start uzc 0
-shot start_en start en 0
-shot home_en home en 0
-for l in en ru; do shot fact_$l fact $l 0; shot factopen_$l fact $l 1; done
-shot fact_ar fact ar 1
-shot settings_ru settings ru 0; shot schedule_ru schedule ru 0; shot estimate_en estimate en 0
+shot chk_start_uzc start uzc 0
+shot chk_start_en start en 0
+shot chk_fact_ar fact ar 1
+shot chk_settings_ru settings ru 0
+i=0
+for s in home plot view3d fact factbuy estimate rooms roof schedule fence; do
+  i=$((i+1)); n=$(printf %02d $i)
+  for l in en ru; do if [ $s = factbuy ]; then shot ${l}_${n}_$s fact $l 1; else shot ${l}_${n}_$s $s $l 0; fi; done
+done
 C=$(xcrun simctl get_app_container "$D" $ID data); cp "$C"/Documents/*.xlsx "$C"/Documents/*.txt "$OUT/" || fail=1
 ls ~/Library/Logs/DiagnosticReports/Builder* 2>/dev/null | head -3 | while read f; do head -c 6000 "$f" > "$OUT/crash_$(basename "$f").txt"; done
 exit $fail
