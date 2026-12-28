@@ -1,1 +1,2 @@
-MODE=read
+MODE=fill
+BUILD=42
